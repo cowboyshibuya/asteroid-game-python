@@ -2,6 +2,8 @@ import pygame
 from constants import SCREEN_WIDTH, SCREEN_HEIGHT
 from logger import log_state
 from player import Player
+from asteroid import Asteroid
+from asteroidfield import AsteroidField
 
 def main():
     pygame.init()
@@ -14,7 +16,19 @@ def main():
     dt = 0 # delta time
     x = SCREEN_WIDTH / 2
     y = SCREEN_HEIGHT / 2
+
+    updatable = pygame.sprite.Group()
+    drawable = pygame.sprite.Group()
+    asteroids = pygame.sprite.Group()
+    #Player.containers = (group_a, group_b)
+    Player.containers = (updatable, drawable)
+    Asteroid.containers = (asteroids, updatable, drawable)
+    AsteroidField.containers = (updatable,)
+
+    field = AsteroidField()
     player = Player(x, y)
+
+
     while True:
         dt = clock.tick(60) / 1000 # convert from milliseconds -> seconds
         log_state()
@@ -23,9 +37,11 @@ def main():
                 return
             # pause the game loop until 1/60th of a second has passed
             print(dt)
-        player.update(dt)
+        updatable.update(dt)
         screen.fill("black")
-        player.draw(screen)
+        for p in drawable:
+            p.draw(screen)
+        #player.draw(screen)
         pygame.display.flip()
 
     print(f"Starting Asteroids with pygame version: {pygame.version.ver}")
